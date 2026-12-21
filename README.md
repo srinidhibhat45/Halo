@@ -6,7 +6,7 @@
 
 <p align="center">
   Your favourite actions in a ring around the pointer, one shortcut away.<br>
-  Free and open source, for macOS and Windows.
+  Free and open source, for macOS, Windows and Linux.
 </p>
 
 <p align="center">
@@ -42,8 +42,10 @@ account and sends nothing anywhere. It is not affiliated with Logitech.
 |---|---|---|
 | **Mac** | **[Halo-mac.dmg](https://github.com/srinidhibhat45/Halo/releases/latest/download/Halo-mac.dmg)** | macOS 26 Tahoe or later, Apple silicon or Intel |
 | **Windows** | **[HaloSetup.exe](https://github.com/srinidhibhat45/Halo/releases/latest/download/HaloSetup.exe)** | Windows 10 or 11, 64-bit |
+| **Ubuntu, Debian, Mint** | **[Halo-linux-amd64.deb](https://github.com/srinidhibhat45/Halo/releases/latest/download/Halo-linux-amd64.deb)** | Ubuntu 22.04 or later, 64-bit Intel or AMD |
+| **Other Linux** | **[Halo-linux-x64.tar.gz](https://github.com/srinidhibhat45/Halo/releases/latest/download/Halo-linux-x64.tar.gz)** | See [linux/README.md](linux/README.md) |
 
-Both links always give you the latest version. Release notes and older versions are on the
+These links always give you the latest version. Release notes and older versions are on the
 **[Releases](https://github.com/srinidhibhat45/Halo/releases)** page.
 
 ### macOS
@@ -67,16 +69,28 @@ If you open Halo straight from the disk image, it offers to move itself to Appli
 
 To remove Halo, use **Settings › Apps › Installed apps › Halo › Uninstall**.
 
+### Linux
+
+1. Open `Halo-linux-amd64.deb` with your software installer, or run
+   `sudo apt install ./Halo-linux-amd64.deb`.
+2. Open **Halo** from your apps. Its icon appears in the top bar or tray.
+
+Halo works on Wayland (Ubuntu's default) and X11. [linux/README.md](linux/README.md) has the portable
+version for other distributions, how to map a mouse button, and what works on which desktop.
+
+<p align="center"><img src="docs/images/linux.png" width="640" alt="Halo on Ubuntu: the ring open over its settings window, with the dock and top bar"></p>
+
 ## First steps
 
 A short welcome guide opens the first time. It walks you through:
 
 1. **Your shortcut.** The default is **⌃⇧⌘H** on Mac (Control-Shift-Command-H) and
-   **Ctrl+Shift+Alt+H** on Windows. Record any other combination you like.
+   **Ctrl+Shift+Alt+H** on Windows and Linux. Record any other combination you like.
 2. **A mouse button (optional).** In your mouse's software, assign a button to send that
    shortcut:
    - *Logi Options+*: select the button › **Keyboard shortcut** › press the shortcut.
    - *BetterTouchTool, SteerMouse, Razer Synapse, G HUB…*: assign a keyboard shortcut action.
+   - *Input Remapper, Piper* (Linux): map the button to the shortcut.
    The guide's **Test Your Trigger** tells you whether your software holds the key while the button
    is down (then hold-and-release works) or sends a quick tap (then tap-then-click works).
 3. **Permissions (macOS).** Halo asks for **Accessibility**, which it needs to press keys, control
@@ -93,7 +107,7 @@ A short welcome guide opens the first time. It walks you through:
 | Open a folder | Rest the pointer on it for a moment (or click it); its actions fan out |
 | Go back / close | Click the centre, press **Esc**, or click anywhere outside |
 | Adjust volume or brightness | Point at a volume or brightness slot and scroll |
-| Edit a slot | **⌘-click** it (Mac) or **Ctrl-click** it (Windows) |
+| Edit a slot | **⌘-click** it (Mac) or **Ctrl-click** it (Windows, Linux) |
 
 Pressing the shortcut again while the ring is open runs the highlighted action, or closes the ring.
 
@@ -101,7 +115,7 @@ Pressing the shortcut again while the ring is open runs the highlighted action, 
 
 ## Customising
 
-Open **Halo Settings** from the menu bar icon (Mac) or the tray icon (Windows).
+Open **Halo Settings** from the menu bar icon (Mac) or the tray icon (Windows, Linux).
 
 <p align="center"><img src="docs/images/editor.png" width="720" alt="The ring editor with a slot selected and its inspector"></p>
 
@@ -154,6 +168,7 @@ Halo updates itself from this repository's
 [Releases](https://github.com/srinidhibhat45/Halo/releases). It checks shortly after it starts and
 then once a day, and asks before installing. On a Mac you can also choose **Check for Updates…**
 from the menu bar icon; on Windows, from the tray icon. Turn automatic checks off in **About**.
+On Linux, Halo tells you when there is a new version and opens its download page.
 
 The macOS updater only installs a download whose checksum matches the one published with the
 release and whose app identity matches Halo.
@@ -162,13 +177,15 @@ release and whose app identity matches Halo.
 
 - Halo has no account, no analytics and no telemetry. Your rings are stored in a readable JSON
   file: `~/Library/Application Support/Halo/config.json` on Mac, `%APPDATA%\Halo\config.json`
-  on Windows.
+  on Windows, `~/.config/halo/config.json` on Linux.
 - The only network request Halo makes on its own is the update check to GitHub. Actions you set up
   yourself (opening a website, an AI prompt) of course open what you asked for.
 - macOS permissions:
   - **Accessibility** (needed): pressing keys, media keys, window layouts, reading selected text.
   - **Automation** (asked only if you use AppleScript or the Dark Mode switch).
   - Halo never needs Screen Recording: screenshots use your Mac's own screenshot shortcuts.
+- Linux permissions: on Wayland, actions that press keys (paste, snippets, window layouts) need your OK.
+  Your desktop asks once: turn on **Allow Remote Interaction** and choose **Share**. X11 needs nothing.
 
 ## Troubleshooting
 
@@ -197,6 +214,9 @@ tap rather than holding the key. Use tap-then-click, or set **General › Select
 
 **Windows: an action doesn't work in an app running as administrator.** Windows doesn't let
 normal apps send keys to administrator apps. Run Halo as administrator too, or avoid that app.
+
+**Linux: the shortcut or an action doesn't work.** What works depends on your desktop, mostly on
+whether it uses Wayland or X11; the [Linux guide](linux/README.md#what-works-where) lists it, with fixes.
 
 ## Building from source
 
@@ -228,26 +248,44 @@ dotnet build Halo.Windows.sln -c Release
 `windows/build/pack.ps1` produces `HaloSetup.exe` with [Velopack](https://velopack.io). See
 [windows/README.md](windows/README.md) and [windows/ARCHITECTURE.md](windows/ARCHITECTURE.md).
 
+### Linux
+
+Needs the .NET 10 SDK.
+
+```bash
+dotnet test linux/tests/Halo.Linux.Tests
+linux/build/package.sh     # Halo-linux-amd64.deb and Halo-linux-x64.tar.gz in linux/dist
+```
+
+See [linux/README.md](linux/README.md).
+
 ### Layout
 
 ```
 macos/     The Mac app: Swift package (HaloCore library + Halo app), build and release scripts
 windows/   The Windows app: .NET solution (Halo.Core library + WPF app), tests, packaging
+linux/     The Linux app: Avalonia app on the same Halo.Core library, tests, packaging
 docs/      Product spec, release notes, images
-VERSION    The version of both apps
+VERSION    The version of all three apps
 ```
 
 ## Publishing a release
 
 1. Set the new version in `VERSION` and write `docs/release-notes/<version>.md`.
-2. Commit and push, and check that CI is green: it also installs and runs the Windows installer on
-   a clean machine.
-3. Build the macOS files: `make release` (a universal DMG, the update zip and checksums in
-   `macos/dist/`).
-4. Publish: `make publish`. After you confirm, it creates the GitHub release with the macOS files.
-   It refuses if the files weren't built from the pushed commit or the version already exists.
-5. GitHub Actions then builds the Windows installer and update files and adds them to the same
-   release (about 10 minutes). Installed copies on both platforms offer the update within a day.
+2. Commit and push, and check that CI is green: it also installs and runs the Windows installer and the
+   Linux package on clean machines.
+3. Create the release. This works from any computer with the [GitHub CLI](https://cli.github.com):
+
+   ```bash
+   gh release create v1.2.0 --target main --title "Halo 1.2.0" --notes-file docs/release-notes/1.2.0.md
+   ```
+4. GitHub Actions then builds the Mac disk image and update files, the Windows installer and update files
+   and the Linux packages, and adds them to the release (about 10 minutes, longer when GitHub's Macs are
+   busy). Installed copies offer the update within a day.
+
+To sign the Mac app with your own certificate, or to try the exact files first, build them on your Mac:
+`make release`, then `make publish` creates the release with them. It refuses if they weren't built from
+the pushed commit or the version already exists.
 
 ## License
 

@@ -1,0 +1,49 @@
+# Builds, tests and packages Halo for Linux when a release is published, and attaches the .deb and
+# the .tar.gz to that tag's GitHub Release. Installed copies look at the latest published release
+# and tell the user when it is newer.
+name: Release (Linux)
+
+on:
+  # `make publish` (macos/Scripts/publish-release.sh) creates the release with the macOS files; this
+  # adds the Linux ones to it.
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release to build for and attach to (e.g. v1.2.0)
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-linux-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  linux:
+    # The oldest supported Ubuntu, so the packages run on it and everything newer.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Test
+        run: dotnet test linux/tests/Halo.Linux.Tests -c Release
+      - name: Package
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "Tag $TAG isn't vMAJOR.MINOR.PATCH."; exit 1; }
+          VERSION="${TAG#v}" linux/build/package.sh
+      - name: Attach to the GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "$TAG" linux/dist/* --clobber

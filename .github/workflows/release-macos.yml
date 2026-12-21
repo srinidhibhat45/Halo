@@ -1,0 +1,65 @@
+# Builds and packages Halo for macOS when a release is published without the Mac files (one created on
+# GitHub rather than with `make publish`), and attaches the disk image, the update zip and their
+# checksums. The app's updater reads them from the latest published release.
+name: Release (macOS)
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release to build for and attach to (e.g. v1.2.0)
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-macos-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  # `make publish` attaches files built on the maintainer's Mac; those are left alone.
+  needed:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.check.outputs.build }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+          ASKED: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          assets="$(gh release view "$TAG" --json assets --jq '.assets[].name')"
+          if [ "$ASKED" = true ] || ! grep -qx Halo-mac.dmg <<<"$assets"; then build=true; else build=false; fi
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+
+  macos:
+    needs: needed
+    if: needs.needed.outputs.build == 'true'
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: macos
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - name: Use the newest Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+      - name: The tag must match VERSION
+        run: '[ "$TAG" = "v$(tr -d "[:space:]" < ../VERSION)" ]'
+      - name: Test HaloCore
+        run: swift test
+      - name: Package
+        run: Scripts/package-release.sh
+      - name: Attach to the GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "$TAG" dist/* --clobber
