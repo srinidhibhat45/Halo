@@ -52,12 +52,12 @@
             <ItemsControl ItemsSource="{Binding LabelModes}" Focusable="False">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                  <StackPanel Orientation="Horizontal" />
+                  <WrapPanel />
                 </ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                  <RadioButton GroupName="Labels" Content="{Binding Title}" IsChecked="{Binding IsSelected}" Margin="0,0,24,0" />
+                  <RadioButton GroupName="Labels" Content="{Binding Title}" IsChecked="{Binding IsSelected}" MinWidth="0" Margin="0,0,24,0" />
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
