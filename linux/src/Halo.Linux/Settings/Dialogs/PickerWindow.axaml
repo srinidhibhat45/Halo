@@ -1,0 +1,40 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Halo.App.Settings.ViewModels"
+        x:Class="Halo.App.Settings.Dialogs.PickerWindow"
+        Title="{Binding Title}" Width="540" Height="620" MinWidth="420" MinHeight="400"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <DockPanel Margin="16">
+    <TextBox x:Name="SearchBox" DockPanel.Dock="Top" Margin="0,0,0,12" Text="{Binding Query}" PlaceholderText="Search"
+             AutomationProperties.Name="Search" AutomationProperties.HelpText="Type to filter the list; arrow keys move the selection." />
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0" Spacing="8">
+      <Button x:Name="ChooseButton" Content="Choose" IsDefault="True" MinWidth="96" HorizontalContentAlignment="Center" Classes="accent" />
+      <Button x:Name="CancelButton" Content="Cancel" IsCancel="True" MinWidth="96" HorizontalContentAlignment="Center" />
+    </StackPanel>
+    <ListBox x:Name="List" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" AutomationProperties.Name="Choices">
+      <ListBox.Styles>
+        <Style Selector="ListBoxItem">
+          <Setter Property="IsEnabled" Value="{Binding IsEnabled}" />
+          <Setter Property="AutomationProperties.Name" Value="{Binding AutomationName}" />
+          <Setter Property="Padding" Value="10,4" />
+        </Style>
+      </ListBox.Styles>
+      <ListBox.DataTemplates>
+        <DataTemplate DataType="vm:ListHeading">
+          <TextBlock Text="{Binding Title}" Classes="listHeading" />
+        </DataTemplate>
+        <DataTemplate DataType="vm:PickerItem">
+          <Grid ColumnDefinitions="32,*" Margin="0,2">
+            <PathIcon Data="{Binding Glyph}" IsVisible="{Binding !HasIcon}" Width="18" Height="18" />
+            <Image Source="{Binding Icon}" IsVisible="{Binding HasIcon}" Width="24" Height="24" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Margin="8,0,0,0">
+              <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding Subtitle}" Opacity="0.7" FontSize="12" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding Note}" IsVisible="{Binding !IsEnabled}" Opacity="0.8" FontSize="12" FontStyle="Italic" TextWrapping="Wrap" />
+            </StackPanel>
+          </Grid>
+        </DataTemplate>
+      </ListBox.DataTemplates>
+    </ListBox>
+  </DockPanel>
+</Window>

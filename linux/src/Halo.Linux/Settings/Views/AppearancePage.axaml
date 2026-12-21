@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Halo.App.Settings.Views.AppearancePage">
+  <Grid Margin="24,16,24,24" ColumnDefinitions="*,320">
+    <ScrollViewer>
+      <StackPanel Margin="0,0,24,0">
+        <TextBlock Text="Appearance" Classes="pageTitle" />
+
+        <TextBlock Text="Theme" Classes="section" />
+        <Border Classes="card">
+          <ItemsControl ItemsSource="{Binding Themes}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <RadioButton GroupName="Theme" IsChecked="{Binding IsSelected}" Margin="0,4">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Description}" Classes="secondary" />
+                  </StackPanel>
+                </RadioButton>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+
+        <TextBlock Text="Size and motion" Classes="section" />
+        <Border Classes="card">
+          <StackPanel Spacing="8">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Left" Text="Ring size" Width="130" VerticalAlignment="Center" />
+              <TextBlock DockPanel.Dock="Right" Text="{Binding RingScaleText}" Width="60" TextAlignment="Right" VerticalAlignment="Center" />
+              <Slider Minimum="{Binding RingScaleMin}" Maximum="{Binding RingScaleMax}" Value="{Binding RingScale}" SmallChange="0.05" LargeChange="0.1"
+                      AutomationProperties.Name="Ring size" />
+            </DockPanel>
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Left" Text="Animation speed" Width="130" VerticalAlignment="Center" />
+              <TextBlock DockPanel.Dock="Right" Text="{Binding AnimationSpeedText}" Width="60" TextAlignment="Right" VerticalAlignment="Center" />
+              <Slider Minimum="0" Maximum="{Binding AnimationSpeedMax}" Value="{Binding AnimationSpeed}" SmallChange="0.1" LargeChange="0.25"
+                      AutomationProperties.Name="Animation speed; zero turns animation off" />
+            </DockPanel>
+            <TextBlock Text="{Binding AnimationNote}" IsVisible="{Binding AnimationNote, Converter={x:Static ObjectConverters.IsNotNull}}" Classes="secondary" />
+          </StackPanel>
+        </Border>
+
+        <TextBlock Text="Labels" Classes="section" />
+        <Border Classes="card">
+          <StackPanel Spacing="8">
+            <ItemsControl ItemsSource="{Binding LabelModes}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <RadioButton GroupName="Labels" Content="{Binding Title}" IsChecked="{Binding IsSelected}" Margin="0,0,24,0" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <CheckBox Content="Show slot numbers (press 1–9 and 0 to choose)" IsChecked="{Binding ShowSlotNumbers}" />
+          </StackPanel>
+        </Border>
+
+        <TextBlock Text="Accent colour" Classes="section" />
+        <Border Classes="card">
+          <ItemsControl ItemsSource="{Binding Accents}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <RadioButton GroupName="Accent" IsChecked="{Binding IsSelected}" Margin="0,2,16,2" AutomationProperties.Name="{Binding Title}" ToolTip.Tip="{Binding Title}">
+                  <Ellipse Width="20" Height="20" Fill="{Binding Visual}" />
+                </RadioButton>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Live preview of the Everywhere ring with these settings -->
+    <Border Grid.Column="1" x:Name="PreviewHost" Classes="card" VerticalAlignment="Top" Height="320" Margin="0,56,0,0" AutomationProperties.Name="Preview of the ring" />
+  </Grid>
+</UserControl>

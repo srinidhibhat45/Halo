@@ -1,0 +1,87 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Halo.App.Settings.Views.GeneralPage">
+  <ScrollViewer>
+    <StackPanel Margin="24,16,32,24" MaxWidth="820" HorizontalAlignment="Left">
+      <TextBlock Text="General" Classes="pageTitle" />
+
+      <TextBlock Text="Ring shortcut" Classes="section" />
+      <Border Classes="card">
+        <StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="{Binding TriggerText}" Command="{Binding RecordCommand}" MinWidth="220" FontSize="15" Padding="14,8" HorizontalContentAlignment="Center"
+                    AutomationProperties.Name="{Binding TriggerAutomationName}" ToolTip.Tip="Click, then press the new shortcut. Esc cancels, Backspace clears." />
+            <Button Content="Clear" Command="{Binding ClearTriggerCommand}" />
+            <Button Content="Restore Default" Command="{Binding RestoreTriggerCommand}" />
+          </StackPanel>
+          <TextBlock Text="{Binding TriggerMessage}" IsVisible="{Binding TriggerMessage, Converter={x:Static ObjectConverters.IsNotNull}}" Classes="caution" Margin="0,8,0,0" />
+          <TextBlock Text="{Binding ShortcutStatus}" IsVisible="{Binding ShortcutStatus, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite" />
+          <TextBlock Classes="secondary" Margin="0,8,0,0"
+                     Text="Tip: to open the ring with a mouse button, assign this shortcut to it with Input Remapper or Piper, or in the mouse's own memory. The command halo --toggle opens the ring too." />
+        </StackPanel>
+      </Border>
+
+      <TextBlock Text="How the shortcut picks an action" Classes="section" />
+      <Border Classes="card">
+        <StackPanel>
+          <ItemsControl ItemsSource="{Binding SelectionModes}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <RadioButton GroupName="SelectionMode" IsChecked="{Binding IsSelected}" Margin="0,4">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Description}" Classes="secondary" />
+                  </StackPanel>
+                </RadioButton>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="{Binding HoldNote}" IsVisible="{Binding HoldNote, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" Margin="0,8,0,0" />
+          <DockPanel Margin="0,12,0,0">
+            <TextBlock DockPanel.Dock="Left" Text="Hold time" VerticalAlignment="Center" Width="120" />
+            <TextBlock DockPanel.Dock="Right" Text="{Binding HoldThresholdText}" VerticalAlignment="Center" Width="60" TextAlignment="Right" />
+            <Slider Minimum="{Binding HoldThresholdMin}" Maximum="{Binding HoldThresholdMax}" Value="{Binding HoldThreshold}"
+                    SmallChange="0.01" LargeChange="0.05" AutomationProperties.Name="Hold time in seconds"
+                    ToolTip.Tip="In Automatic mode, holding the shortcut longer than this before letting go counts as a hold." />
+          </DockPanel>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Text="Ring" Classes="section" />
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Open the ring" />
+          <ItemsControl ItemsSource="{Binding Placements}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <RadioButton GroupName="Placement" Content="{Binding Title}" IsChecked="{Binding IsSelected}" Margin="0,0,24,0" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <CheckBox Content="Close up gaps: show only filled slots, evenly spaced" IsChecked="{Binding ClosesGaps}" />
+          <CheckBox Content="Use app rings when their app is in front" IsChecked="{Binding AppRingsEnabled}" />
+          <CheckBox Content="Show a confirmation after actions you can't see (copy, media keys)" IsChecked="{Binding ShowConfirmations}" />
+        </StackPanel>
+      </Border>
+
+      <TextBlock Text="Startup" Classes="section" />
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <CheckBox Content="Start Halo when I sign in" IsChecked="{Binding LaunchAtLogin}" />
+          <CheckBox Content="Show Halo in the top bar or tray" IsChecked="{Binding ShowTrayIcon}" />
+          <TextBlock Classes="secondary" FontSize="12" Margin="28,0,0,0" Text="Without the icon, open Halo again from your apps to see these settings." />
+        </StackPanel>
+      </Border>
+
+      <TextBlock Text="Configuration" Classes="section" />
+      <Border Classes="card">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Content="Import…" Command="{Binding ImportCommand}" />
+          <Button Content="Export…" Command="{Binding ExportCommand}" />
+          <Button Content="Reset to Defaults…" Command="{Binding ResetCommand}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

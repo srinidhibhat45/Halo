@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Generates Rendering/SymbolPaths.cs: outlines for the SF Symbols names Halo's configs use.
+
+Linux has no Segoe Fluent Icons, so the ring draws Microsoft's MIT-licensed Fluent UI System Icons.
+
+Usage: python3 linux/build/gen-symbols.py <svg-icons.tgz> linux/src/Halo.Linux/Rendering/SymbolPaths.cs
+(the archive is the npm package @fluentui/svg-icons).
+"""
+import re, sys, tarfile
+
+# SF Symbols name -> Fluent icon ("!" = the filled version)
+MAP = {
+    "square.grid.2x2": "apps", "globe": "globe", "folder": "folder", "folder.fill": "!folder", "playpause": "play", "playpause.fill": "!play",
+    "camera.viewfinder": "camera", "gearshape": "settings", "gearshape.fill": "!settings", "doc.on.clipboard": "clipboard_paste", "macwindow": "window",
+    "command": "keyboard", "square.2.layers.3d": "layer", "square.2.layers.3d.fill": "!layer", "terminal": "window_dev_tools", "terminal.fill": "!window_dev_tools",
+    "text.cursor": "text_field", "sparkles": "sparkle", "sparkle": "!sparkle", "circle.grid.cross": "grid_circles", "circle.grid.cross.fill": "!grid_circles",
+    "wand.and.stars": "wand", "xmark": "dismiss", "chevron.backward": "chevron_left", "plus": "add", "ellipsis": "more_horizontal",
+    "app.badge.checkmark": "apps_add_in", "command.square": "keyboard", "filemenu.and.selection": "text_align_justify", "app.badge": "apps_add_in",
+    "app.dashed": "window_apps", "app.connected.to.app.below.fill": "window_multiple", "xmark.app": "dismiss_square", "doc": "document", "doc.fill": "!document",
+    "doc.text": "document_text", "arrow.down.circle": "arrow_download", "house": "home", "square.and.pencil": "note_edit", "calendar": "calendar_ltr",
+    "applescript.fill": "code", "forward.fill": "!next", "backward.fill": "!previous", "speaker.wave.3.fill": "!speaker_2", "speaker.wave.1.fill": "!speaker_1",
+    "speaker.slash.fill": "!speaker_mute", "sun.max.fill": "!brightness_high", "sun.min.fill": "!brightness_low", "music.note": "music_note_2",
+    "rectangle.dashed": "screenshot", "rectangle.dashed.and.paperclip": "copy_select", "display": "desktop", "rectangle.3.group": "layout_dynamic",
+    "rectangle.stack": "square_multiple", "menubar.dock.rectangle": "desktop", "square.grid.3x3.fill": "!grid_dots", "bell.badge": "alert", "magnifyingglass": "search",
+    "waveform": "mic_pulse", "lock.fill": "!lock_closed", "moon.fill": "!weather_moon", "powersleep": "sleep", "sparkles.tv": "desktop_flow", "face.smiling": "emoji",
+    "mic.fill": "!mic", "circle.lefthalf.filled": "dark_theme", "moon.circle.fill": "alert_off", "xmark.octagon.fill": "desktop_pulse", "switch.2": "options",
+    "doc.on.doc": "copy", "scissors": "cut", "doc.plaintext": "clipboard_text_ltr", "arrow.uturn.backward": "arrow_undo", "arrow.uturn.forward": "arrow_redo",
+    "selection.pin.in.out": "select_all_on", "text.magnifyingglass": "document_search", "rectangle.lefthalf.filled": "layout_column_two_focus_left",
+    "rectangle.righthalf.filled": "layout_column_two_focus_right", "rectangle.tophalf.filled": "layout_row_two_focus_top", "rectangle.bottomhalf.filled": "layout_row_two_focus_bottom",
+    "rectangle.inset.filled": "maximize", "rectangle.center.inset.filled": "resize_small", "minus.rectangle": "arrow_minimize",
+    "arrow.up.left.and.arrow.down.right": "full_screen_maximize", "display.2": "desktop_arrow_right", "xmark.rectangle": "dismiss_square", "rectangle.split.2x1": "layout_column_two",
+    "text.append": "text_bullet_list_ltr", "checkmark.seal": "checkmark_starburst", "lightbulb": "lightbulb", "character.bubble": "translate", "arrowshape.turn.up.left": "arrow_reply",
+    "info.circle": "info", "exclamationmark.triangle": "warning",
+    # In-app actions (rings shared from the Mac)
+    "mic.slash.fill": "!mic_off", "video.fill": "!video", "video.slash.fill": "!video_off", "hand.raised.fill": "!hand_right", "phone.down.fill": "!call_end",
+    "phone.fill": "!call", "message.fill": "!chat", "record.circle": "record", "paperplane.fill": "!send", "person.2.fill": "!people", "star.fill": "!star",
+}
+FALLBACK = "window"
+
+archive, out = sys.argv[1], sys.argv[2]
+t = tarfile.open(archive)
+svgs = {m.name.rsplit("/", 1)[-1]: m for m in t.getmembers() if m.name.endswith(".svg")}
+
+def outline(icon):
+    style = "filled" if icon.startswith("!") else "regular"
+    name = icon.lstrip("!")
+    if f"{name}_24_{style}.svg" not in svgs: style = "filled"   # a few come only filled
+    text = t.extractfile(svgs[f"{name}_24_{style}.svg"]).read().decode("utf-8")
+    assert 'viewBox="0 0 24 24"' in text and "fill-rule" not in text, icon
+    return "".join(re.findall(r'<path[^>]*\sd="([^"]+)"', text))
+
+lines = [
+    "namespace Halo.App.Rendering;", "",
+    "/// <summary>", "/// Icon outlines (24 × 24 units) for the SF Symbols names used in configs, from Fluent UI System Icons",
+    "/// (© Microsoft Corporation, MIT License; see linux/THIRD-PARTY-NOTICES.md).", "/// Generated by linux/build/gen-symbols.py; don't edit.", "/// </summary>",
+    "internal static class SymbolPaths", "{", f'    public const string Fallback = "{outline(FALLBACK)}";', "",
+    "    public static readonly IReadOnlyDictionary<string, string> All = new Dictionary<string, string>(StringComparer.Ordinal)", "    {",
+]
+lines += [f'        ["{name}"] = "{outline(icon)}",' for name, icon in MAP.items()]
+lines += ["    };", "}", ""]
+open(out, "w", encoding="utf-8", newline="\n").write("\n".join(lines))
+print(f"{len(MAP)} symbols")

@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Halo.App.Settings.Views.AboutPage">
+  <ScrollViewer>
+    <StackPanel Margin="24,16,32,24" MaxWidth="720" HorizontalAlignment="Left">
+      <StackPanel Orientation="Horizontal" Margin="0,8,0,16" Spacing="20">
+        <Image Source="avares://halo/Assets/HaloLogo.png" Width="96" Height="96" AutomationProperties.Name="Halo icon" />
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="Halo for Linux" FontSize="26" FontWeight="SemiBold" />
+          <TextBlock Text="{Binding VersionText}" Classes="secondary" />
+          <TextBlock Text="A ring of actions around your pointer." Classes="secondary" />
+        </StackPanel>
+      </StackPanel>
+
+      <TextBlock Text="Updates" Classes="section" />
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding Updates.Summary}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Check for Updates" Command="{Binding CheckCommand}" />
+            <Button Content="Open Download Page" Command="{Binding DownloadCommand}" Classes="accent" IsVisible="{Binding Updates.IsAvailable}" />
+          </StackPanel>
+          <CheckBox Content="Check for updates automatically (on launch and daily)" IsChecked="{Binding ChecksForUpdates}" />
+        </StackPanel>
+      </Border>
+
+      <TextBlock Text="Using the ring" Classes="section" />
+      <Border Classes="card">
+        <TextBlock TextWrapping="Wrap" LineHeight="22" xml:space="preserve">Press the shortcut: the ring opens at the pointer. Point at a slot and click it, or hold the shortcut, point and let go.
+Number keys 1–9 and 0 choose a slot; arrow keys and Tab move the highlight; Enter runs it; Esc goes back or closes.
+Rest on a folder to open it; Backspace or a click on the centre goes back. Ctrl+click a slot to edit it here.</TextBlock>
+      </Border>
+
+      <TextBlock Text="Your configuration" Classes="section" />
+      <Border Classes="card">
+        <StackPanel Orientation="Horizontal" Spacing="16">
+          <TextBlock Text="Rings and settings are saved in ~/.config/halo." VerticalAlignment="Center" />
+          <Button Content="Open Folder" Command="{Binding OpenConfigFolderCommand}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

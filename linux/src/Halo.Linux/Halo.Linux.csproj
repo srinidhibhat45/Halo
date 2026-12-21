@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Linux app: tray icon, global trigger, ring overlay, actions, settings. X11 and Wayland. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>halo</AssemblyName>
+    <RootNamespace>Halo.App</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Title>Halo</Title>
+    <Description>A ring of actions around your pointer.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+    <!-- Shared with the Windows app as they are: the ring's animation and the view-model base. -->
+    <Compile Include="..\..\..\windows\src\Halo.App\Rendering\RingAnimator.cs" Link="Rendering\RingAnimator.cs" />
+    <Compile Include="..\..\..\windows\src\Halo.App\Mvvm.cs" Link="Mvvm.cs" />
+    <InternalsVisibleTo Include="Halo.Linux.Tests" />
+    <AssemblyAttribute Include="System.Runtime.Versioning.SupportedOSPlatformAttribute"><_Parameter1>linux</_Parameter1></AssemblyAttribute>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.94.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\windows\src\Halo.Core\Halo.Core.csproj" />
+  </ItemGroup>
+</Project>

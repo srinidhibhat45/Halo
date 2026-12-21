@@ -1,0 +1,21 @@
+[Desktop Entry]
+Type=Application
+Name=Halo
+GenericName=Action Ring
+Comment=A ring of actions around your pointer
+Exec=halo
+Icon=halo
+Terminal=false
+Categories=Utility;
+Keywords=ring;launcher;shortcuts;mouse;radial;menu;
+StartupWMClass=halo
+StartupNotify=false
+Actions=ring;quit;
+
+[Desktop Action ring]
+Name=Show Ring
+Exec=halo --toggle
+
+[Desktop Action quit]
+Name=Quit Halo
+Exec=halo --quit

@@ -1,0 +1,51 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Halo.App.Settings.ViewModels"
+        xmlns:views="using:Halo.App.Settings.Views"
+        x:Class="Halo.App.Settings.SettingsWindow"
+        Title="Halo Settings" Width="1060" Height="740" MinWidth="860" MinHeight="560"
+        WindowStartupLocation="CenterScreen" Icon="avares://halo/Assets/HaloLogo.png">
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:RingEditorViewModel"><views:RingPage /></DataTemplate>
+    <DataTemplate DataType="vm:GeneralViewModel"><views:GeneralPage /></DataTemplate>
+    <DataTemplate DataType="vm:AppearanceViewModel"><views:AppearancePage /></DataTemplate>
+    <DataTemplate DataType="vm:AboutViewModel"><views:AboutPage /></DataTemplate>
+  </Window.DataTemplates>
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
+    <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding RedoCommand}" />
+  </Window.KeyBindings>
+  <Grid ColumnDefinitions="250,*">
+    <DockPanel Margin="12,16,8,12">
+      <Button DockPanel.Dock="Bottom" Command="{Binding AddAppRingCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,8,0,0"
+              Content="Add App Ring…" />
+      <ListBox ItemsSource="{Binding SidebarRows}" SelectedItem="{Binding SelectedRow}" Background="Transparent"
+               AutomationProperties.Name="Rings and settings">
+        <ListBox.Styles>
+          <Style Selector="ListBoxItem">
+            <Setter Property="AutomationProperties.Name" Value="{Binding AutomationName}" />
+            <Setter Property="IsEnabled" Value="{Binding IsEnabled}" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="10,4" />
+          </Style>
+        </ListBox.Styles>
+        <ListBox.DataTemplates>
+          <DataTemplate DataType="vm:ListHeading">
+            <TextBlock Text="{Binding Title}" Classes="listHeading" />
+          </DataTemplate>
+          <DataTemplate DataType="vm:SidebarItem">
+            <StackPanel Orientation="Horizontal" Margin="0,5">
+              <Panel Width="20" Height="20" Margin="0,0,10,0">
+                <PathIcon Data="{Binding Glyph}" IsVisible="{Binding !HasIcon}" />
+                <Image Source="{Binding Icon}" IsVisible="{Binding HasIcon}" />
+              </Panel>
+              <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.DataTemplates>
+      </ListBox>
+    </DockPanel>
+    <ContentControl Grid.Column="1" Content="{Binding SelectedPage}" Focusable="False" />
+  </Grid>
+</Window>
