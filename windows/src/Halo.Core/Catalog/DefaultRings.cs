@@ -14,7 +14,7 @@ public static class DefaultRings
     /// Windows equivalents: snip, new note, play/pause, an AI folder, emoji, a window-layout folder,
     /// File Explorer and lock. Frequent actions sit on the axes.
     /// </summary>
-    public static Ring Global() => new([
+    public static Ring Global() => Host.IsLinux ? Linux() : new([
         new Slot(new ScreenshotAction(new ScreenshotOptions(ScreenshotMode.Area))),
         new Slot(new MacroAction(NewNote()), "New Note", new SymbolIcon("square.and.pencil")),
         new Slot(new MediaAction(MediaCommand.PlayPause)),
@@ -22,6 +22,20 @@ public static class DefaultRings
         new Slot(new SystemAction(SystemCommand.EmojiPicker)),
         new Slot(new FolderAction(Windows()), "Windows", new SymbolIcon("rectangle.split.2x1")),
         new Slot(new AppAction(FileExplorer)),
+        new Slot(new SystemAction(SystemCommand.LockScreen)),
+    ]);
+
+    /// <summary>The same ring for a Linux desktop: the text editor and the Home folder instead of Notepad and File Explorer.</summary>
+    private static Ring Linux() => new([
+        new Slot(new ScreenshotAction(new ScreenshotOptions(ScreenshotMode.Area))),
+        Host.TextEditor is { } editor
+            ? new Slot(new AppAction(editor), "New Note", new SymbolIcon("square.and.pencil"))
+            : new Slot(new FileAction(new FileTarget("~/Downloads")), "Downloads", new SymbolIcon("arrow.down.circle")),
+        new Slot(new MediaAction(MediaCommand.PlayPause)),
+        new Slot(new FolderAction(Ai()), "AI", new SymbolIcon("sparkles")),
+        new Slot(new SystemAction(SystemCommand.EmojiPicker)),
+        new Slot(new FolderAction(Windows()), "Windows", new SymbolIcon("rectangle.split.2x1")),
+        new Slot(new FileAction(new FileTarget("~")), "Files", new SymbolIcon("folder.fill")),
         new Slot(new SystemAction(SystemCommand.LockScreen)),
     ]);
 

@@ -15,6 +15,9 @@ obj/
 windows/artifacts/
 windows/Releases/
 
+# Linux app
+/linux/dist/
+
 # Debug renders (Halo --render-snapshots / --render-ui)
 snapshots*/
 ui-snapshots*/

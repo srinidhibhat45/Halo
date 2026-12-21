@@ -19,6 +19,7 @@ windows/
     Catalog/                   ActionPresentation (titles, symbols, availability), ActionCatalog,
                                DefaultRings, SymbolGlyphs (SF Symbols name → Segoe Fluent Icons)
     Editing/                   RingTarget, RingAddress, ConfigEditing (pure, undoable edits)
+    Host.cs                    which desktop's names and defaults to use: Windows, or Linux for ../linux
     Storage/                   ConfigFile: %APPDATA%\Halo\config.json, backup, corrupt-file recovery
   tests/Halo.Core.Tests/       xUnit: every Mac HaloCore test ported, plus layout, springs, editing, Mac JSON
   src/Halo.App/                net10.0-windows WPF, assembly Halo.exe, PerMonitorV2 manifest

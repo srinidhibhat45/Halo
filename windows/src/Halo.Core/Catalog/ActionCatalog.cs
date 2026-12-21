@@ -21,7 +21,7 @@ public sealed record ActionTemplate(
 {
     public IReadOnlyList<string> SearchKeywords => Keywords ?? [];
 
-    /// <summary>Whether the template's action can run on Windows.</summary>
+    /// <summary>Whether the template's action can run on this desktop.</summary>
     public ActionAvailability Availability => Action.Availability();
 }
 
@@ -106,7 +106,7 @@ public static class ActionCatalog
 
     private static IEnumerable<ActionTemplate> Screenshots() =>
     [
-        new("shot.area", ActionCategory.Screenshots, "Snip Area", "Drag to capture part of the screen", "rectangle.dashed",
+        new("shot.area", ActionCategory.Screenshots, Host.Pick("Snip Area", "Screenshot Area"), "Drag to capture part of the screen", "rectangle.dashed",
             new ScreenshotAction(new ScreenshotOptions(ScreenshotMode.Area)), false, ["capture", "snip", "selection", "screenshot"]),
         new("shot.area.clip", ActionCategory.Screenshots, "Copy Area", "Capture an area to the clipboard", "rectangle.dashed.and.paperclip",
             new ScreenshotAction(new ScreenshotOptions(ScreenshotMode.Area, true)), false, ["capture", "clipboard", "snip"]),
@@ -114,7 +114,7 @@ public static class ActionCatalog
             new ScreenshotAction(new ScreenshotOptions(ScreenshotMode.Window)), false, ["capture"]),
         new("shot.full", ActionCategory.Screenshots, "Screenshot Screen", "Capture the screen under the pointer", "display",
             new ScreenshotAction(new ScreenshotOptions(ScreenshotMode.FullScreen)), false, ["capture", "full screen", "print screen"]),
-        new("shot.toolbar", ActionCategory.Screenshots, "Snipping Tool", "Open the Snipping Tool to capture or record", "camera.viewfinder",
+        new("shot.toolbar", ActionCategory.Screenshots, Host.Pick("Snipping Tool", "Screenshot Tool"), Host.Pick("Open the Snipping Tool to capture or record", "Open the desktop's screenshot tool"), "camera.viewfinder",
             new ScreenshotAction(new ScreenshotOptions(ScreenshotMode.Toolbar)), false, ["record", "video", "capture"]),
     ];
 
@@ -145,7 +145,11 @@ public static class ActionCatalog
             new ShortcutAction(new ShortcutRef("")), true, ["automation", "workflow", "apple shortcuts", "mac"]),
     ];
 
-    private static IEnumerable<ActionTemplate> Scripts() =>
+    private static IEnumerable<ActionTemplate> Scripts() => Host.IsLinux ?
+    [
+        new("script.shell", ActionCategory.Scripts, "Shell Command…", "Run a shell command in the background", "terminal.fill",
+            new ShellAction(new ScriptSource("xdg-open \"$HOME\"")), true, ["bash", "shell", "terminal", "command line", "script"]),
+    ] :
     [
         new("script.applescript", ActionCategory.Scripts, "AppleScript…", "Run an AppleScript (Mac only)", "applescript.fill",
             new AppleScriptAction(new ScriptSource("display notification \"Hello from Halo\" with title \"Halo\"")), true, ["osascript", "automation", "mac"]),
@@ -210,20 +214,20 @@ public static class ActionCatalog
         SystemCommand.MissionControl => "See all open windows and desktops",
         SystemCommand.AppExpose => "Pick a window to switch to",
         SystemCommand.ShowDesktop => "Minimize everything to see the desktop",
-        SystemCommand.Launchpad => "Open the Start menu",
+        SystemCommand.Launchpad => Host.Pick("Open the Start menu", "Show all applications"),
         SystemCommand.NotificationCenter => "Open notifications and the calendar",
-        SystemCommand.Spotlight => "Search your PC and the web",
-        SystemCommand.Siri => "Open Copilot",
+        SystemCommand.Spotlight => Host.Pick("Search your PC and the web", "Search apps, files and settings"),
+        SystemCommand.Siri => Host.Pick("Open Copilot", "Not available on Linux"),
         SystemCommand.LockScreen => "Lock your PC",
         SystemCommand.SleepDisplay => "Turn the display off",
         SystemCommand.Sleep => "Put the PC to sleep",
         SystemCommand.ScreenSaver => "Start the screen saver",
-        SystemCommand.EmojiPicker => "Insert emoji, GIFs and symbols",
-        SystemCommand.Dictation => "Type with your voice",
+        SystemCommand.EmojiPicker => Host.Pick("Insert emoji, GIFs and symbols", "Pick emoji and symbols to copy"),
+        SystemCommand.Dictation => Host.Pick("Type with your voice", "Not available on Linux"),
         SystemCommand.ToggleDarkMode => "Switch between light and dark mode",
-        SystemCommand.DoNotDisturb => "Not available on Windows",
+        SystemCommand.DoNotDisturb => Host.Pick("Not available on Windows", "Silence notifications, or turn them back on"),
         SystemCommand.ForceQuit => "See and end running apps",
-        SystemCommand.SystemSettings => "Open Windows Settings",
+        SystemCommand.SystemSettings => Host.Pick("Open Windows Settings", "Open the system settings"),
         _ => "Open Wi-Fi, volume and other quick settings",
     };
 

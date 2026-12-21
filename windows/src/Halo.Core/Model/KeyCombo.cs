@@ -12,7 +12,7 @@ public enum Modifiers : byte
     /// <summary>Alt on Windows (⌥ on the Mac).</summary>
     Option = 1 << 1,
     Shift = 1 << 2,
-    /// <summary>The Windows key (⌘ on the Mac).</summary>
+    /// <summary>The Windows key, called Super on Linux (⌘ on the Mac).</summary>
     Command = 1 << 3,
     Function = 1 << 4,
 }
@@ -21,12 +21,12 @@ public static class ModifiersExtensions
 {
     /// <summary>Key-cap names in Windows order: Win, Ctrl, Shift, Alt (Fn first when present).</summary>
     public static IReadOnlyList<string> KeyNames(this Modifiers modifiers) =>
-        Names(modifiers, ("Fn", Modifiers.Function), ("Win", Modifiers.Command), ("Ctrl", Modifiers.Control),
+        Names(modifiers, ("Fn", Modifiers.Function), (Host.Pick("Win", "Super"), Modifiers.Command), ("Ctrl", Modifiers.Control),
               ("Shift", Modifiers.Shift), ("Alt", Modifiers.Option));
 
     /// <summary>Spoken names, e.g. "Windows Control Shift".</summary>
     public static IReadOnlyList<string> SpokenNames(this Modifiers modifiers) =>
-        Names(modifiers, ("Function", Modifiers.Function), ("Windows", Modifiers.Command), ("Control", Modifiers.Control),
+        Names(modifiers, ("Function", Modifiers.Function), (Host.Pick("Windows", "Super"), Modifiers.Command), ("Control", Modifiers.Control),
               ("Shift", Modifiers.Shift), ("Alt", Modifiers.Option));
 
     private static IReadOnlyList<string> Names(Modifiers modifiers, params (string Name, Modifiers Flag)[] order) =>
@@ -34,7 +34,7 @@ public static class ModifiersExtensions
 }
 
 /// <summary>
-/// A key plus modifiers. On Windows <see cref="KeyCode"/> is a virtual-key code (VK_*);
+/// A key plus modifiers. On Windows and Linux <see cref="KeyCode"/> is a virtual-key code (VK_*);
 /// <see cref="KeyLabel"/> caches what the key showed when it was recorded ("H", "Space", "F5").
 /// </summary>
 public sealed record KeyCombo(ushort KeyCode, Modifiers Modifiers, string KeyLabel)

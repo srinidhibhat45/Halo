@@ -42,9 +42,10 @@ public static class ConfigFile
 {
     public const string ExportExtension = "haloring";
 
-    /// <summary><c>%APPDATA%\Halo</c>.</summary>
+    /// <summary><c>%APPDATA%\Halo</c>, or <c>~/.config/halo</c> on Linux.</summary>
     public static string DefaultDirectory =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Halo");
+        // "DoNotVerify": on a new Linux account ~/.config may not exist yet; without it the answer would be "".
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify), Host.IsLinux ? "halo" : "Halo");
 
     public static string DefaultPath => Path.Combine(DefaultDirectory, "config.json");
 

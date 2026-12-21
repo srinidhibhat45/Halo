@@ -7,7 +7,7 @@ public enum ActionCategory
     Shortcuts, Scripts, Text, Ai, Folders, Macros,
 }
 
-/// <summary>Whether an action can run on Windows, and why not.</summary>
+/// <summary>Whether an action can run on this desktop, and why not.</summary>
 public sealed record ActionAvailability(bool IsAvailable, string? Reason)
 {
     public static ActionAvailability Available { get; } = new(true, null);
@@ -15,7 +15,7 @@ public sealed record ActionAvailability(bool IsAvailable, string? Reason)
     public static ActionAvailability Unavailable(string reason) => new(false, reason);
 }
 
-/// <summary>Titles, symbols, categories and availability of actions as Windows shows them.</summary>
+/// <summary>Titles, symbols, categories and availability of actions as Windows (or Linux, see <see cref="Host"/>) shows them.</summary>
 /// <remarks>
 /// Symbols are SF Symbols names, shared with the Mac app so configs stay portable; the Windows
 /// renderer draws them with <see cref="SymbolGlyphs"/>.
@@ -136,16 +136,22 @@ public static class ActionPresentation
     public static IconSpec DefaultIcon(this HaloAction action) =>
         action is AppAction app ? new AppIcon(app.Target.BundleId) : new SymbolIcon(action.DefaultSymbol());
 
-    /// <summary>Whether the action can run on Windows (Mac-only kinds show as unavailable).</summary>
+    /// <summary>Whether the action can run on this desktop (Mac-only kinds show as unavailable).</summary>
     public static ActionAvailability Availability(this HaloAction action) => action switch
     {
         AppleScriptAction => ActionAvailability.Unavailable("AppleScript runs only on the Mac."),
         ShortcutAction => ActionAvailability.Unavailable("Apple Shortcuts run only on the Mac."),
         MenuItemAction => ActionAvailability.Unavailable("Menu-bar commands run only on the Mac. Use an App Shortcut instead."),
-        SystemAction { Command: SystemCommand.DoNotDisturb } =>
+        SystemAction { Command: SystemCommand.DoNotDisturb } when !Host.IsLinux =>
             ActionAvailability.Unavailable("Windows doesn't let apps switch Do Not Disturb. Use Quick Settings instead."),
+        SystemAction { Command: SystemCommand.Siri } when Host.IsLinux =>
+            ActionAvailability.Unavailable("Linux desktops have no built-in assistant to open. Use an AI Prompt instead."),
+        SystemAction { Command: SystemCommand.Dictation } when Host.IsLinux =>
+            ActionAvailability.Unavailable("Linux desktops have no built-in voice typing."),
+        ShellAction { Script.Shell: { } shell } when Host.IsLinux && IsWindowsShell(shell) =>
+            ActionAvailability.Unavailable("This script is written for the Windows Command Prompt or PowerShell."),
         MacroAction m => m.Macro.Steps.Select(s => s.Action.Availability()).FirstOrDefault(a => !a.IsAvailable) is { } blocked
-            ? ActionAvailability.Unavailable($"A step can't run on Windows: {blocked.Reason}")
+            ? ActionAvailability.Unavailable($"A step can't run on {Host.Platform}: {blocked.Reason}")
             : ActionAvailability.Available,
         _ => ActionAvailability.Available,
     };
@@ -200,10 +206,10 @@ public static class ActionPresentation
 
     public static string Title(this ScreenshotOptions options) => options.Mode switch
     {
-        ScreenshotMode.Area => options.ToClipboard ? "Copy Area" : "Snip Area",
+        ScreenshotMode.Area => options.ToClipboard ? "Copy Area" : Host.Pick("Snip Area", "Screenshot Area"),
         ScreenshotMode.Window => options.ToClipboard ? "Copy Window" : "Screenshot Window",
         ScreenshotMode.FullScreen => options.ToClipboard ? "Copy Screen" : "Screenshot",
-        _ => "Snipping Tool",
+        _ => Host.Pick("Snipping Tool", "Screenshot Tool"),
     };
 
     public static string Symbol(this ScreenshotMode mode) => mode switch
@@ -216,13 +222,13 @@ public static class ActionPresentation
 
     public static string Title(this SystemCommand command) => command switch
     {
-        SystemCommand.MissionControl => "Task View",
+        SystemCommand.MissionControl => Host.Pick("Task View", "Activities"),
         SystemCommand.AppExpose => "Switch Windows",
         SystemCommand.ShowDesktop => "Show Desktop",
-        SystemCommand.Launchpad => "Start",
+        SystemCommand.Launchpad => Host.Pick("Start", "Show Apps"),
         SystemCommand.NotificationCenter => "Notifications",
         SystemCommand.Spotlight => "Search",
-        SystemCommand.Siri => "Copilot",
+        SystemCommand.Siri => Host.Pick("Copilot", "Assistant"),
         SystemCommand.LockScreen => "Lock",
         SystemCommand.SleepDisplay => "Turn Off Display",
         SystemCommand.Sleep => "Sleep",
@@ -231,7 +237,7 @@ public static class ActionPresentation
         SystemCommand.Dictation => "Voice Typing",
         SystemCommand.ToggleDarkMode => "Dark Mode",
         SystemCommand.DoNotDisturb => "Do Not Disturb",
-        SystemCommand.ForceQuit => "Task Manager",
+        SystemCommand.ForceQuit => Host.Pick("Task Manager", "System Monitor"),
         SystemCommand.SystemSettings => "Settings",
         _ => "Quick Settings",
     };
@@ -282,7 +288,7 @@ public static class ActionPresentation
         _ => "text.magnifyingglass",
     };
 
-    /// <summary>The standard Windows shortcut this command sends.</summary>
+    /// <summary>The standard shortcut this command sends.</summary>
     public static KeyCombo KeyCombo(this EditCommand command) => command switch
     {
         EditCommand.Copy => new(VirtualKeys.C, Modifiers.Control, "C"),
@@ -326,11 +332,14 @@ public static class ActionPresentation
     /// <summary>"PowerShell", "Command Prompt", or the shell's own name.</summary>
     public static string ShellTitle(this ScriptSource script) => script.Shell?.Trim().ToLowerInvariant() switch
     {
+        null or "" when Host.IsLinux => "Shell Script",
         null or "" or "powershell" or "powershell.exe" => "PowerShell",
         "pwsh" or "pwsh.exe" => "PowerShell 7",
         "cmd" or "cmd.exe" => "Command Prompt",
         _ => System.IO.Path.GetFileNameWithoutExtension(script.Shell!.Trim()),
     };
+
+    private static bool IsWindowsShell(string shell) => shell.Trim().ToLowerInvariant() is "cmd" or "cmd.exe" or "powershell" or "powershell.exe";
 
     private static string HostLabel(string url)
     {
