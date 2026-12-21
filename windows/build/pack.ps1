@@ -40,7 +40,6 @@ $icon = Join-Path $root 'src/Halo.App/Assets/Halo.ico'
 $artifacts = Join-Path $root 'artifacts'
 $publishDir = Join-Path $artifacts "publish-$Runtime"
 $releaseDir = Join-Path $artifacts 'releases'
-$toolDir = Join-Path $artifacts 'tools'
 
 function Invoke-Checked([string] $what, [scriptblock] $command) {
     & $command
@@ -51,24 +50,26 @@ function Invoke-Checked([string] $what, [scriptblock] $command) {
 $velopackReference = ([xml](Get-Content $project)).SelectSingleNode("//PackageReference[@Include='Velopack']")
 if (-not $velopackReference) { throw "Couldn't find the Velopack package version in $project." }
 $velopackVersion = $velopackReference.GetAttribute('Version')
+# One folder per version, so an older vpk left from a previous build is never reused.
+$toolDir = Join-Path $artifacts "tools/vpk-$velopackVersion"
 
 Remove-Item $publishDir, $releaseDir -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $releaseDir, $toolDir | Out-Null
 
-Write-Host "Publishing Halo $Version ($Runtime, self-contained)…"
+Write-Host "Publishing Halo $Version ($Runtime, self-contained)..."
 Invoke-Checked 'dotnet publish' {
     dotnet publish $project -c $Configuration -r $Runtime --self-contained true `
         -p:Version=$Version -p:DebugType=none -o $publishDir
 }
 
-Write-Host "Installing vpk $velopackVersion…"
+Write-Host "Installing vpk $velopackVersion..."
 $vpk = Join-Path $toolDir 'vpk.exe'
 if (-not (Test-Path $vpk)) {
     Invoke-Checked 'Installing vpk' { dotnet tool install vpk --version $velopackVersion --tool-path $toolDir }
 }
 
 if ($PreviousReleasesFrom) {
-    Write-Host 'Downloading the previous release for delta updates…'
+    Write-Host 'Downloading the previous release for delta updates...'
     $download = @('download', 'github', '--repoUrl', $PreviousReleasesFrom, '--outputDir', $releaseDir)
     if ($env:GITHUB_TOKEN) { $download += @('--token', $env:GITHUB_TOKEN) }
     & $vpk @download
@@ -76,7 +77,7 @@ if ($PreviousReleasesFrom) {
     if ($LASTEXITCODE -ne 0) { Write-Warning 'No previous release downloaded; packing without deltas.' }
 }
 
-Write-Host 'Packing with Velopack…'
+Write-Host 'Packing with Velopack...'
 Invoke-Checked 'vpk pack' {
     & $vpk pack `
         --packId Halo `

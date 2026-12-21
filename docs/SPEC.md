@@ -30,7 +30,7 @@ Sources/Halo/              the app (default actor isolation: MainActor)
   Settings/                SettingsWindow (sidebar), Editor/ (ring editor, inspector, library), Panes/, Components/
   Onboarding/              first-run flow
   Support/                 ViewState, Logging, ColorPalette, AppCatalog, IconView, Feedback
-Scripts/                   build-app.sh, make-icon.swift
+Scripts/                   build-app.sh, test.sh, make-icon.swift, package-release.sh, publish-release.sh
 Makefile                   build / app / run / install / test / clean
 ```
 
@@ -167,8 +167,7 @@ Menu bar extra (template icon): Show Ring, Open Halo Settings…, Pause Halo, He
 
 ## 5. Decisions from research (binding)
 
-Research notes (detailed, with sources) are in the session scratchpad `research-out/*.md`; this
-section is the distilled decision list.
+This section is the distilled decision list from the original research.
 
 ### Overlay window (overlay-runtime)
 - App runs with activation policy `.accessory` (LSUIElement) — required to float over other apps'

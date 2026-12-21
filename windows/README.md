@@ -59,9 +59,10 @@ design by a script that needs nothing but .NET: `dotnet run build/make-icon.cs -
 
 ## Releasing
 
-Releases are built by CI. `build/release-windows.yml` (move it to `.github/workflows/`) runs on
-every pushed `v*` tag on `windows-latest`: it tests, builds, runs `build/pack.ps1` and attaches the
-files to that tag's GitHub Release (creating it if needed). To build the same packages locally:
+Releases are built by CI. [`release-windows.yml`](../.github/workflows/release-windows.yml) runs on
+`windows-latest` when a GitHub Release is published (`make publish` does that) or when started by
+hand with an existing tag: it tests, builds, runs `build/pack.ps1` and attaches the files to that
+tag's GitHub Release (creating it if needed). To build the same packages locally:
 
 ```powershell
 ./build/pack.ps1 -Version 1.2.0
@@ -69,7 +70,7 @@ files to that tag's GitHub Release (creating it if needed). To build the same pa
 ```
 
 `pack.ps1` publishes a self-contained `win-x64` build, installs the matching `vpk` (Velopack CLI)
-into `artifacts/tools`, and runs `vpk pack --packId Halo --packVersion <ver> --mainExe Halo.exe
+into `artifacts/tools/vpk-<ver>`, and runs `vpk pack --packId Halo --packVersion <ver> --mainExe Halo.exe
 --icon …`. Output in `artifacts/releases`:
 
 | File | What it is |

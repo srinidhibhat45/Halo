@@ -14,6 +14,8 @@ Each action: (id, title, mac, windows, symbol, delivery, notes, swift, source, w
 """
 import json, sys
 
+sys.stdout.reconfigure(encoding="utf-8")  # the summary prints key symbols, which Windows consoles reject by default
+
 SWIFT_OUT, JSON_OUT, SYMBOLS_OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 
 MODS = {"ctrl": ("⌃", ".control"), "opt": ("⌥", ".option"), "shift": ("⇧", ".shift"), "cmd": ("⌘", ".command")}
@@ -714,7 +716,7 @@ for a in APPS:
         if ws and x["win"] is not None and not x["source"]: d["windowsSource"] = ws
         acts.append(d)
     out.append(dict(app=a["name"], macBundleIDs=a["ids"], windowsProcess=a["win"], notes=a["notes"], actions=acts))
-with open(JSON_OUT, "w") as f:
+with open(JSON_OUT, "w", encoding="utf-8", newline="\n") as f:
     json.dump(out, f, ensure_ascii=False, indent=2); f.write("\n")
 
 # ================================================================ Swift
@@ -752,11 +754,12 @@ for a in APPS:
     L.append("        ]")
     L.append("    }()")
 L.append("}")
-with open(SWIFT_OUT, "w") as f:
+with open(SWIFT_OUT, "w", encoding="utf-8", newline="\n") as f:
     f.write("\n".join(L) + "\n")
 
 syms = sorted({x["symbol"] for a in APPS for x in a["actions"] if x["swift"]})
 labels = sorted({x["mac"][0] for a in APPS for x in a["actions"] if x["swift"]})
-open(SYMBOLS_OUT, "w").write("\n".join(syms))
+with open(SYMBOLS_OUT, "w", encoding="utf-8", newline="\n") as f:
+    f.write("\n".join(syms))
 print("apps", len(APPS), "actions", sum(len(a["actions"]) for a in APPS), "swift presets", sum(1 for a in APPS for x in a["actions"] if x["swift"]))
 print("labels", labels)

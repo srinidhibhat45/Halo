@@ -411,7 +411,7 @@ internal static unsafe partial class Native
 
     // Helpers
 
-    /// <summary>The work area and full bounds of the monitor containing <paramref name="pt"/> (physical pixels).</summary>
+    /// <summary>The work area and full bounds of <paramref name="monitor"/> (physical pixels).</summary>
     public static MONITORINFO MonitorInfo(nint monitor)
     {
         var info = new MONITORINFO { cbSize = (uint)sizeof(MONITORINFO) };

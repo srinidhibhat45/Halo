@@ -4,7 +4,7 @@
 #
 #   Scripts/publish-release.sh                 uses ../VERSION and ../docs/release-notes/<version>.md
 #
-# Pushing the tag also starts the Windows build on GitHub Actions, which adds HaloSetup.exe and
+# Publishing also starts the Windows build on GitHub Actions, which adds HaloSetup.exe and
 # the Windows update files to the same release.
 set -euo pipefail
 

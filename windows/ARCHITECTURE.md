@@ -1,6 +1,6 @@
 # Halo for Windows: architecture
 
-The Windows twin of the macOS app (`../Sources`). Same behaviour, same config JSON, Windows-native
+The Windows twin of the macOS app (`../macos/Sources`). Same behaviour, same config JSON, Windows-native
 UI. C# / .NET 10, WPF with the built-in Fluent theme (`ThemeMode="System"`), Win32 interop via
 `LibraryImport` (classic COM interop only for two shell interfaces). No UI framework dependency.
 NuGet: `Velopack` (updates), `System.Management` (laptop brightness).
@@ -37,7 +37,7 @@ windows/
     Apps/                      InstalledApps (Start-menu .lnk + running apps), AppIconCache
     Platform/                  UpdateService (Velopack), StartWithWindows (HKCU Run), SingleInstance
     Settings/                  SettingsWindow, Views/ (pages), ViewModels/, Dialogs/, IEditorServices, EditorServices
-  build/                       pack.ps1, release-windows.yml, make-icon.cs
+  build/                       pack.ps1, make-icon.cs
 ```
 
 ## Data flow
