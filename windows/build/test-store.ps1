@@ -72,7 +72,7 @@ $trusted = $null
 $package = $null
 try {
     $file = Join-Path $Results 'test.cer'
-    Export-Certificate $certificate -FilePath $file | Out-Null
+    Export-Certificate -Cert $certificate -FilePath $file | Out-Null
     $trusted = Import-Certificate $file -CertStoreLocation Cert:\LocalMachine\TrustedPeople
     & $signtool sign /fd SHA256 /sha1 $certificate.Thumbprint $msix
     if ($LASTEXITCODE -ne 0) { throw 'Signing failed.' }
