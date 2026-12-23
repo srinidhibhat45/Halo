@@ -36,9 +36,9 @@ windows/
     Actions/                   ActionRunner + AppActions, SystemActions, WindowActions, ContentActions,
                                ClipboardService, ActionTypes (context, outcome, ShellLauncher)
     Apps/                      InstalledApps (Start-menu .lnk + running apps), AppIconCache
-    Platform/                  UpdateService (Velopack), StartWithWindows (HKCU Run), SingleInstance
+    Platform/                  UpdateService (Velopack), StartWithWindows (HKCU Run), SingleInstance; Store/ replaces the first two in the Microsoft Store edition
     Settings/                  SettingsWindow, Views/ (pages), ViewModels/, Dialogs/, IEditorServices, EditorServices
-  build/                       pack.ps1, make-icon.cs
+  build/                       pack.ps1, make-icon.cs, pack-store.ps1 and test-store.ps1 (Microsoft Store, see store/README.md)
 ```
 
 ## Data flow

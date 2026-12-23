@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Microsoft Store package. build/pack-store.ps1 fills in the {…} values from store/store.json. -->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap desktop rescap">
+  <Identity Name="{IdentityName}" Publisher="{Publisher}" Version="{Version}" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>{DisplayName}</DisplayName>
+    <PublisherDisplayName>{PublisherDisplayName}</PublisherDisplayName>
+    <Description>A ring of actions around your pointer.</Description>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+  <Applications>
+    <Application Id="Halo" Executable="Halo.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="{DisplayName}" Description="A ring of actions around your pointer."
+                          BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png" />
+      <Extensions>
+        <!-- "Start Halo when I sign in to Windows": off until the user turns it on in Halo. -->
+        <desktop:Extension Category="windows.startupTask" Executable="Halo.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="HaloStartup" Enabled="false" DisplayName="{DisplayName}" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <!-- Halo is a desktop app: it watches for its shortcut, sends keys to other apps and arranges windows. -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

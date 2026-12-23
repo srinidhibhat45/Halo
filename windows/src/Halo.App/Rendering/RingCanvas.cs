@@ -35,7 +35,7 @@ internal sealed class RingCanvas : FrameworkElement
         _art = art;
         Focusable = false;
         RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.HighQuality);
-        AutomationProperties.SetName(this, "Halo ring");
+        AutomationProperties.SetName(this, $"{Host.AppName} ring");
         Unloaded += (_, _) => StopTicking();
     }
 

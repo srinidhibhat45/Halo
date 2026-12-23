@@ -3,7 +3,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, microsoft-store]
   pull_request:
 
 permissions:
@@ -148,3 +148,34 @@ jobs:
           path: |
             windows/artifacts/releases/HaloSetup.exe
             ${{ runner.temp }}/halo-self-test
+
+  # Builds the Microsoft Store edition with a test identity, installs it on a clean Windows machine and
+  # runs its self-test. The screenshots (Store listing size) and reports are kept as "halo-store-test".
+  windows-store:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: windows
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Build the package
+        run: ./build/pack-store.ps1 -Version (Get-Content ../VERSION -Raw).Trim() -Test
+      - name: Use a full-HD screen
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+        continue-on-error: true
+      - name: Install, self-test, uninstall
+        run: ./build/test-store.ps1 -Results (Join-Path $env:RUNNER_TEMP 'halo-store-test')
+      - name: Keep the self-test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: halo-store-test
+          path: ${{ runner.temp }}/halo-store-test

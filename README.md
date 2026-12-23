@@ -175,7 +175,7 @@ release and whose app identity matches Halo.
 
 ## Privacy and permissions
 
-- Halo has no account, no analytics and no telemetry. Your rings are stored in a readable JSON
+- Halo has no account, no analytics and no telemetry ([privacy policy](PRIVACY.md)). Your rings are stored in a readable JSON
   file: `~/Library/Application Support/Halo/config.json` on Mac, `%APPDATA%\Halo\config.json`
   on Windows, `~/.config/halo/config.json` on Linux.
 - The only network request Halo makes on its own is the update check to GitHub. Actions you set up

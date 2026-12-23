@@ -56,6 +56,9 @@ internal sealed class UpdateService : ObservableObject
         };
     }
 
+    /// <summary>Halo looks for updates itself (the Microsoft Store edition leaves that to the Store).</summary>
+    public bool ChecksItself => true;
+
     /// <summary>Raised just before Halo quits to apply an update (save anything pending).</summary>
     public event Action? Restarting;
 

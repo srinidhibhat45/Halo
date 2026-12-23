@@ -234,8 +234,8 @@ internal sealed class GeneralViewModel : SettingsPageViewModel
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Import Halo Configuration",
-            Filter = $"Halo configuration (*.{ConfigFile.ExportExtension};*.json)|*.{ConfigFile.ExportExtension};*.json|All files (*.*)|*.*",
+            Title = $"Import {Host.AppName} Configuration",
+            Filter = $"{Host.AppName} configuration (*.{ConfigFile.ExportExtension};*.json)|*.{ConfigFile.ExportExtension};*.json|All files (*.*)|*.*",
         };
         if (dialog.ShowDialog() != true) return;
         try
@@ -253,9 +253,9 @@ internal sealed class GeneralViewModel : SettingsPageViewModel
     {
         var dialog = new SaveFileDialog
         {
-            Title = "Export Halo Configuration",
-            FileName = $"Halo.{ConfigFile.ExportExtension}",
-            Filter = $"Halo configuration (*.{ConfigFile.ExportExtension})|*.{ConfigFile.ExportExtension}",
+            Title = $"Export {Host.AppName} Configuration",
+            FileName = $"{Host.AppName}.{ConfigFile.ExportExtension}",
+            Filter = $"{Host.AppName} configuration (*.{ConfigFile.ExportExtension})|*.{ConfigFile.ExportExtension}",
         };
         if (dialog.ShowDialog() != true) return;
         try
@@ -270,7 +270,7 @@ internal sealed class GeneralViewModel : SettingsPageViewModel
 
     private void Reset()
     {
-        var answer = MessageBox.Show("Reset every ring and setting to Halo's defaults? You can undo this.", "Reset Halo",
+        var answer = MessageBox.Show($"Reset every ring and setting to {Host.AppName}'s defaults? You can undo this.", $"Reset {Host.AppName}",
             MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel);
         if (answer == MessageBoxResult.OK) Model.Update("Reset to Defaults", _ => HaloConfig.Default);
     }
@@ -380,9 +380,20 @@ internal sealed class AboutViewModel : SettingsPageViewModel
     public ICommand RestartCommand { get; }
     public ICommand OpenConfigFolderCommand { get; }
 
+#if STORE
+    public string ConfigLocationText => $"Rings and settings are saved in {Host.AppName}'s own app folder. Windows removes it when you uninstall {Host.AppName}, so export your rings first to keep them.";
+#else
+    public string ConfigLocationText => @"Rings and settings are saved in %APPDATA%\Halo.";
+#endif
+
     private static void OpenConfigFolder()
     {
         Directory.CreateDirectory(ConfigFile.DefaultDirectory);
-        using var process = Process.Start(new ProcessStartInfo("explorer.exe") { ArgumentList = { ConfigFile.DefaultDirectory } });
+#if STORE
+        var folder = StorePackage.RealPath(ConfigFile.DefaultDirectory);
+#else
+        var folder = ConfigFile.DefaultDirectory;
+#endif
+        using var process = Process.Start(new ProcessStartInfo("explorer.exe") { ArgumentList = { folder } });
     }
 }

@@ -87,6 +87,11 @@ Version numbers come from the tag (`v1.2.0` → `1.2.0`) and must be SemVer.
 To sign the installer later, add an Authenticode certificate to CI and pass vpk's signing options
 (`--signParams` or `--azureTrustedSignFile`) in `pack.ps1`.
 
+### Microsoft Store
+
+`build/pack-store.ps1` builds a second edition for the Microsoft Store, which signs and updates it. How to
+submit it, and what differs: [store/README.md](store/README.md).
+
 ## Troubleshooting
 
 - **The shortcut does nothing.** Another app may use it; pick another in Settings › General. Apps

@@ -36,7 +36,7 @@ internal partial class HaloApplication
         try
         {
             Directory.CreateDirectory(folder);
-            report.AppendLine($"Halo {typeof(HaloApplication).Assembly.GetName().Version} on {Environment.OSVersion} ({RuntimeInformation.OSArchitecture})");
+            report.AppendLine($"{Host.AppName} {typeof(HaloApplication).Assembly.GetName().Version} on {Environment.OSVersion} ({RuntimeInformation.OSArchitecture})");
             report.AppendLine($"Running from {Environment.ProcessPath}");
             report.AppendLine();
 
@@ -48,7 +48,7 @@ internal partial class HaloApplication
             Check("Tray icon shown", _tray?.IsVisible == true);
             Check("Settings window opens on first run", _settings?.IsVisible == true);
             Check("Start with Windows matches the setting", StartWithWindows.IsEnabled == model.Settings.LaunchAtLogin,
-                $"setting {model.Settings.LaunchAtLogin}, registry {StartWithWindows.IsEnabled}");
+                $"setting {model.Settings.LaunchAtLogin}, Windows {StartWithWindows.IsEnabled}");
             Check("Default ring has actions", model.Config.GlobalRing.Slots.Any(s => s.Action is not null));
             Capture(folder, "1-first-run.png", report);
 
@@ -89,6 +89,9 @@ internal partial class HaloApplication
             _settings?.Model.ShowAbout();
             await Task.Delay(TimeSpan.FromMilliseconds(700));
             Capture(folder, "5-about.png", report);
+#if STORE
+            await RunStoreChecksAsync(Check);
+#endif
         }
         catch (Exception e)
         {

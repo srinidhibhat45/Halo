@@ -91,7 +91,7 @@ internal sealed class EditorServices(
                 return Prompt(template.Title, "Prompt. {selection} is replaced by the selected text.", ai.Prompt.Template, multiline: true) is { } prompt
                     ? new AiPromptAction(new AiPrompt(service, prompt)) : null;
             default:
-                Message($"{template.Title} is set up in the full ring editor, which is coming in the next update.", "Halo",
+                Message($"{template.Title} is set up in the full ring editor, which is coming in the next update.", Host.AppName,
                     MessageBoxButton.OK, MessageBoxImage.Information);
                 return null;
         }

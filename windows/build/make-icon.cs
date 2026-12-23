@@ -5,8 +5,18 @@
 //   dotnet run windows/build/make-icon.cs -- windows/src/Halo.App/Assets
 //
 // Writes Halo.ico (16–256 px) and HaloLogo.png (256 px) into the given folder.
+//
+//   dotnet run windows/build/make-icon.cs -- --store <folder>
+//
+// Writes the Microsoft Store package's logos instead (names as Windows' resource system expects).
 using System.Buffers.Binary;
 using System.IO.Compression;
+
+if (args is ["--store", var storeDir])
+{
+    StoreLogos.Write(storeDir);
+    return;
+}
 
 var outDir = args.Length > 0 ? args[0] : ".";
 Directory.CreateDirectory(outDir);
@@ -15,6 +25,43 @@ var pngs = sizes.Select(s => Png.Encode(Icon.Render(s), s)).ToArray();
 File.WriteAllBytes(Path.Combine(outDir, "Halo.ico"), Ico.Pack(sizes, pngs));
 File.WriteAllBytes(Path.Combine(outDir, "HaloLogo.png"), pngs[^1]);
 Console.WriteLine($"Wrote Halo.ico ({string.Join(", ", sizes)} px) and HaloLogo.png to {outDir}");
+
+/// <summary>The logos an app package needs: Start tile, app list and taskbar icons, Store logo.</summary>
+static class StoreLogos
+{
+    public static void Write(string folder)
+    {
+        Directory.CreateDirectory(folder);
+        foreach (var scale in new[] { 100, 125, 150, 200, 400 })
+        {
+            Save($"Square44x44Logo.scale-{scale}.png", 44 * scale / 100, 1);
+            Save($"StoreLogo.scale-{scale}.png", (int)Math.Round(50 * scale / 100.0, MidpointRounding.AwayFromZero), 1);
+            // Tiles leave room around the icon for the app's name.
+            Save($"Square150x150Logo.scale-{scale}.png", (int)Math.Round(150 * scale / 100.0, MidpointRounding.AwayFromZero), 0.62);
+        }
+        foreach (var size in new[] { 16, 20, 24, 30, 32, 40, 48, 64, 96, 256 })
+        {
+            // Unplated: the taskbar and Start show the icon's own shape, without a coloured square behind it.
+            Save($"Square44x44Logo.targetsize-{size}.png", size, 1);
+            Save($"Square44x44Logo.targetsize-{size}_altform-unplated.png", size, 1);
+            Save($"Square44x44Logo.targetsize-{size}_altform-lightunplated.png", size, 1);
+        }
+        // For the Store listing page in Partner Center, not for the package.
+        Directory.CreateDirectory(Path.Combine(folder, "listing"));
+        Save(Path.Combine("listing", "StoreListingLogo-300.png"), 300, 1);
+        Console.WriteLine($"Wrote the Store logos to {folder}");
+
+        void Save(string name, int size, double iconShare)
+        {
+            var iconSize = (int)Math.Round(size * iconShare);
+            var icon = Icon.Render(iconSize);
+            var canvas = new double[size * size * 4];
+            var margin = (size - iconSize) / 2;
+            for (var y = 0; y < iconSize; y++) Array.Copy(icon, y * iconSize * 4, canvas, ((y + margin) * size + margin) * 4, iconSize * 4);
+            File.WriteAllBytes(Path.Combine(folder, name), Png.Encode(canvas, size));
+        }
+    }
+}
 
 /// <summary>Straight-alpha RGBA colour, components 0…1.</summary>
 readonly record struct Rgba(double R, double G, double B, double A)

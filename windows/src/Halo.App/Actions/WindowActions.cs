@@ -97,7 +97,7 @@ internal static class WindowActions
         var bottom = outer.Bottom - visible.Bottom;
         if (SetWindowPos(window, 0, x - left, y - top, width + left + right, height + top + bottom, MoveFlags)) return ActionOutcome.Done;
         return Marshal.GetLastPInvokeError() == ErrorAccessDenied
-            ? new ActionOutcome.Failed("Halo can't move windows of apps running as administrator.")
+            ? new ActionOutcome.Failed($"{Host.AppName} can't move windows of apps running as administrator.")
             : new ActionOutcome.Failed("That window can't be moved.");
     }
 

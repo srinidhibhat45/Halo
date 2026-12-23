@@ -9,7 +9,10 @@ internal static class StartWithWindows
     private const string ValueName = "Halo";
 
     /// <summary>Command-line flag Halo is started with at sign-in (no settings window).</summary>
-    public const string BackgroundArgument = "--background";
+    private const string BackgroundArgument = "--background";
+
+    /// <summary>Whether Windows started this copy at sign-in.</summary>
+    public static bool IsSignInLaunch(string[] args) => args.Contains(BackgroundArgument);
 
     public static bool IsEnabled
     {

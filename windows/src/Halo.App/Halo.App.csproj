@@ -16,6 +16,23 @@
     <Description>A ring of actions around your pointer.</Description>
   </PropertyGroup>
 
+  <!-- The Microsoft Store edition (build/pack-store.ps1 passes -p:HaloStore=true). The Store updates
+       and signs it, so it has no Velopack; Platform/Store replaces the classes that differ. The
+       Windows SDK target gives it the StartupTask API. The normal build is untouched by this. -->
+  <PropertyGroup Condition="'$(HaloStore)' == 'true'">
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <DefineConstants>$(DefineConstants);STORE</DefineConstants>
+    <!-- pack-store.ps1 passes the Store name as Product; Task Manager shows the title. -->
+    <Title>$(Product)</Title>
+    <AssemblyTitle>$(Product)</AssemblyTitle>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(HaloStore)' == 'true'">
+    <Compile Remove="Platform\UpdateService.cs;Platform\StartWithWindows.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(HaloStore)' != 'true'">
+    <Compile Remove="Platform\Store\**" />
+  </ItemGroup>
+
   <ItemGroup>
     <!-- Program.Main runs Velopack's hooks and the single-instance check before WPF starts. -->
     <ApplicationDefinition Remove="App.xaml" />
@@ -30,7 +47,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Velopack" Version="1.2.161" />
+    <PackageReference Include="Velopack" Version="1.2.161" Condition="'$(HaloStore)' != 'true'" />
     <PackageReference Include="System.Management" Version="10.0.16" />
   </ItemGroup>
 

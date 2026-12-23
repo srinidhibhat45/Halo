@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using Halo.App.Interop;
+using Halo.Core;
 using static Halo.App.Interop.Native;
 
 namespace Halo.App.Overlay;
@@ -21,7 +22,7 @@ internal sealed class OverlayWindow : Window
 
     public OverlayWindow(FrameworkElement content)
     {
-        Title = "Halo ring";
+        Title = $"{Host.AppName} ring";
         WindowStyle = WindowStyle.None;
         AllowsTransparency = true;
         Background = Brushes.Transparent;

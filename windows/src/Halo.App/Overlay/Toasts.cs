@@ -22,7 +22,7 @@ internal static class Announcer
     public static void Announce(UIElement source, string message)
     {
         var peer = UIElementAutomationPeer.FromElement(source) ?? UIElementAutomationPeer.CreatePeerForElement(source);
-        peer?.RaiseNotificationEvent(AutomationNotificationKind.Other, AutomationNotificationProcessing.ImportantMostRecent, message, "Halo");
+        peer?.RaiseNotificationEvent(AutomationNotificationKind.Other, AutomationNotificationProcessing.ImportantMostRecent, message, Host.AppName);
     }
 }
 
@@ -63,7 +63,7 @@ internal sealed class ToastPresenter
             ResizeMode = ResizeMode.NoResize,
             SizeToContent = SizeToContent.WidthAndHeight,
             Content = _card,
-            Title = "Halo",
+            Title = Host.AppName,
         };
         _window.SourceInitialized += (_, _) =>
         {

@@ -224,7 +224,7 @@ internal sealed class RingEditorViewModel : ObservableObject, IDisposable
     private void RemoveAppRing()
     {
         if (Profile is not { } profile) return;
-        if (!_services.Confirm("Remove App Ring", $"Remove the ring for {profile.AppName}? Halo will show the Everywhere ring in {profile.AppName}.")) return;
+        if (!_services.Confirm("Remove App Ring", $"Remove the ring for {profile.AppName}? {Host.AppName} will show the Everywhere ring in {profile.AppName}.")) return;
         _store.Update("Remove App Ring", c => c.RemovingProfile(profile.Id));
     }
 

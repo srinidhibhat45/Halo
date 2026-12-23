@@ -41,7 +41,7 @@ internal static unsafe class KeyLabels
         }
         if (IsCommonShortcut(m, combo.KeyCode))
         {
-            return "Apps use this shortcut; while Halo has it, they won't get it.";
+            return $"Apps use this shortcut; while {Host.AppName} has it, they won't get it.";
         }
         if (m == Modifiers.Option || m == (Modifiers.Option | Modifiers.Shift))
         {

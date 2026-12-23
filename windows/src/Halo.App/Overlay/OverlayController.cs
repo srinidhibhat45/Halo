@@ -262,7 +262,7 @@ internal sealed class OverlayController : IDisposable
             _view.Backdrop = null;
         }
 
-        _session = new Session(levels, resolved.Profile?.AppName ?? "Halo", foreground, frontApp, (cx, cy), (px, py), scale, time, frame);
+        _session = new Session(levels, resolved.Profile?.AppName ?? Host.AppName, foreground, frontApp, (cx, cy), (px, py), scale, time, frame);
     }
 
     // Effects

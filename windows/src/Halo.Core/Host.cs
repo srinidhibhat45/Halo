@@ -16,6 +16,9 @@ public static class Host
 {
     public static HostPlatform Platform { get; set; } = HostPlatform.Windows;
 
+    /// <summary>The app's name in its own text. The Microsoft Store edition has another one.</summary>
+    public static string AppName { get; set; } = "Halo";
+
     public static bool IsLinux => Platform == HostPlatform.Linux;
 
     /// <summary>Linux: the desktop's text editor, for the default ring's "New Note" (null when none was found).</summary>

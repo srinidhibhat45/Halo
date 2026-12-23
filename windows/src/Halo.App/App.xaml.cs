@@ -65,13 +65,13 @@ internal partial class HaloApplication : Application
         {
             if (args.PropertyName == nameof(AppModel.IsPaused)) OnPausedChanged();
         };
-        _model.SaveFailed += message => ShowNotice($"Halo couldn't save your settings: {message}");
+        _model.SaveFailed += message => ShowNotice($"{Host.AppName} couldn't save your settings: {message}");
 
         CreateTray();
         _instance.ListenForActivation(() => Dispatcher.BeginInvoke(() => ShowSettings()));
         _updates.Start();
         _ = _apps.LoadAsync();
-        SyncStartWithWindows(_model.Settings.LaunchAtLogin);
+        SyncStartWithWindows(_model.Settings.LaunchAtLogin, atLaunch: true);
 
         ReportStartupProblems();
         if (!_model.Settings.HasCompletedOnboarding)
@@ -114,7 +114,7 @@ internal partial class HaloApplication : Application
     private void OnConfigChanged(object? sender, ConfigChangedEventArgs e)
     {
         _overlay?.SettingsChanged(e.New);
-        if (e.New.Settings.LaunchAtLogin != e.Old.Settings.LaunchAtLogin) SyncStartWithWindows(e.New.Settings.LaunchAtLogin);
+        if (e.New.Settings.LaunchAtLogin != e.Old.Settings.LaunchAtLogin) SyncStartWithWindows(e.New.Settings.LaunchAtLogin, atLaunch: false);
         if (_updates is not null) _updates.AutomaticChecks = e.New.Settings.ChecksForUpdates;
         UpdateTray();
     }
@@ -126,7 +126,8 @@ internal partial class HaloApplication : Application
         UpdateTray();
     }
 
-    private static void SyncStartWithWindows(bool enabled)
+#if !STORE   // The Store edition's version is in Platform/Store/App.Store.cs.
+    private static void SyncStartWithWindows(bool enabled, bool atLaunch)
     {
         try
         {
@@ -137,6 +138,7 @@ internal partial class HaloApplication : Application
             Trace.TraceWarning($"Couldn't change Start with Windows: {e.Message}");
         }
     }
+#endif
 
     // Tray
 
@@ -144,7 +146,7 @@ internal partial class HaloApplication : Application
     {
         var ico = IconFactory.ResourceBytes("Assets/Halo.ico");
         _trayIcon = IconFactory.SmallIcon(ico, Native.GetDpiForSystem());
-        _tray = new TrayIcon(_trayIcon, "Halo");
+        _tray = new TrayIcon(_trayIcon, Host.AppName);
         _tray.Invoked += () => ShowSettings();
         _tray.MenuRequested += ShowTrayMenu;
         UpdateTray();
@@ -153,7 +155,7 @@ internal partial class HaloApplication : Application
     private void UpdateTray()
     {
         if (_tray is null || _model is null) return;
-        var tooltip = _model.IsPaused ? "Halo (paused)" : _updates?.CanRestartToUpdate == true ? "Halo: an update is ready" : "Halo";
+        var tooltip = _model.IsPaused ? $"{Host.AppName} (paused)" : _updates?.CanRestartToUpdate == true ? $"{Host.AppName}: an update is ready" : Host.AppName;
         _tray.Update(_trayIcon, tooltip);
         _tray.IsVisible = _model.Settings.ShowMenuBarIcon;
     }
@@ -164,9 +166,9 @@ internal partial class HaloApplication : Application
         var updates = _updates!;
         var menu = new ContextMenu { Placement = PlacementMode.MousePoint };
         menu.Items.Add(Item("Show Ring", () => _overlay?.TryRing(RingTarget.Everywhere), enabled: !model.IsPaused));
-        menu.Items.Add(Item("Halo Settings…", () => ShowSettings()));
+        menu.Items.Add(Item($"{Host.AppName} Settings…", () => ShowSettings()));
         menu.Items.Add(new Separator());
-        var pause = Item("Pause Halo", () => model.IsPaused = !model.IsPaused);
+        var pause = Item($"Pause {Host.AppName}", () => model.IsPaused = !model.IsPaused);
         pause.IsCheckable = true;
         pause.IsChecked = model.IsPaused;
         menu.Items.Add(pause);
@@ -174,7 +176,7 @@ internal partial class HaloApplication : Application
             ? Item("Restart to Update", updates.RestartToUpdate)
             : Item("Check for Updates…", () => ShowSettings(s => s.ShowAbout()), enabled: updates.State != UpdateState.NotInstalled));
         menu.Items.Add(new Separator());
-        menu.Items.Add(Item("Quit Halo", Shutdown));
+        menu.Items.Add(Item($"Quit {Host.AppName}", Shutdown));
         _tray!.PrepareForMenu();
         menu.IsOpen = true;
     }
@@ -193,13 +195,13 @@ internal partial class HaloApplication : Application
         switch (_model!.LoadOutcome)
         {
             case ConfigLoadOutcome.RecoveredFromCorruption recovered:
-                ShowNotice($"Your Halo settings file couldn't be read, so Halo used its backup. The damaged file was kept as {Path.GetFileName(recovered.MovedTo)}.");
+                ShowNotice($"Your {Host.AppName} settings file couldn't be read, so {Host.AppName} used its backup. The damaged file was kept as {Path.GetFileName(recovered.MovedTo)}.");
                 break;
             case ConfigLoadOutcome.Unreadable unreadable:
-                ShowNotice($"Halo can't read its settings ({unreadable.Reason}) and is using defaults without saving.");
+                ShowNotice($"{Host.AppName} can't read its settings ({unreadable.Reason}) and is using defaults without saving.");
                 break;
         }
-        if (!_hook!.IsInstalled) ShowNotice("Halo couldn't watch the keyboard, so its shortcut won't open the ring. Try restarting Halo.");
+        if (!_hook!.IsInstalled) ShowNotice($"{Host.AppName} couldn't watch the keyboard, so its shortcut won't open the ring. Try restarting {Host.AppName}.");
     }
 
     private void ShowNotice(string message)

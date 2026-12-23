@@ -110,7 +110,7 @@ public static class ConfigFile
         }
         catch (JsonException e)
         {
-            throw new ConfigImportException("This file isn't a Halo configuration.", e);
+            throw new ConfigImportException($"This file isn't a {Host.AppName} configuration.", e);
         }
     }
 
