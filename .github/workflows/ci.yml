@@ -3,7 +3,7 @@ name: CI
 
 on:
   push:
-    branches: [main, microsoft-store]
+    branches: [main]
   pull_request:
 
 permissions:
