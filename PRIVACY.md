@@ -2,7 +2,7 @@
 
 *Applies to Halo for Windows (including the Microsoft Store edition), macOS and Linux. Last updated 23 December 2026.*
 
-The Microsoft Store edition has its own name, shown on its Store page; "Halo" below means that edition too.
+The Microsoft Store edition is called FlickRing; "Halo" below means that edition too.
 
 **Halo collects nothing about you.** It has no account, no ads, no analytics and no telemetry, and its
 developer receives no data from it.
@@ -10,7 +10,7 @@ developer receives no data from it.
 ## What stays on your device
 
 - **Your rings and settings** are saved in a file on your computer. Uninstalling the Microsoft Store edition
-  deletes it; other editions leave it for you to delete.
+  deletes it, unless Halo from GitHub uses it too. Other editions leave it for you to delete.
 - **The keyboard.** Halo watches key presses only to notice your shortcut and to control the ring while it is
   open. It doesn't record or save them.
 - **Selected text and the clipboard** are read only when you run an action that uses them, such as an AI prompt or

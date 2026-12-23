@@ -17,7 +17,7 @@ its updates and shows no SmartScreen warning. The normal `HaloSetup.exe` is not 
    account and sign in with your Microsoft account. It is free. Microsoft checks your ID and a selfie.
 2. **Reserve the name.** In [Partner Center](https://partner.microsoft.com/dashboard): **Apps and
    games › New product › MSIX or PWA app**. Microsoft owns the trademark "Halo" for its games, so
-   choose a name that can't be confused with them. The reservation lasts three months.
+   this edition is called FlickRing. If that is taken, choose another name for the next step. The reservation lasts three months.
 3. **Copy the identity.** Open the product's **Product identity** page and copy into `store.json`:
    | Partner Center | `store.json` |
    |---|---|
@@ -45,8 +45,9 @@ version than the last. The Store edition never uses GitHub Releases.
 - **Updates** come from the Store, so there is no update check. *Check for Updates* opens the Store.
 - **Start with Windows** is a startup task. If someone switches it off in Windows' Settings › Apps ›
   Startup, only they can switch it on again, there.
-- **Settings** live in Halo's private app folder and are removed with the app. On first start Halo picks up
-  the settings of a normally installed Halo.
+- **Settings** live in the app's private folder and are removed with the app. If `%APPDATA%\Halo` already
+  exists, from the edition on GitHub, both editions use that one and it stays when either is removed.
+- **Running both:** only one runs at a time; starting the second opens the first one's settings.
 - **Dark Mode** is switched through `reg.exe`, because a package's own registry changes stay private to it.
 
 The code for this is in `src/Halo.App/Platform/Store` and behind `#if STORE`.

@@ -1,6 +1,6 @@
 # Text for the Store submission
 
-Replace **[Name]** with the name you reserved.
+If you reserved another name than FlickRing, replace it here too.
 
 ## Store listing
 
@@ -21,9 +21,9 @@ Replace **[Name]** with the name you reserved.
 > • Two looks, Classic and Glass, with your own size, colours and speed
 > • No account, no ads, no tracking
 >
-> [Name] is free and open source under the GNU General Public License, version 3. Source code: https://github.com/srinidhibhat45/Halo
+> FlickRing is free and open source under the GNU General Public License, version 3. Source code: https://github.com/srinidhibhat45/Halo
 >
-> [Name] is an independent project. It is not affiliated with Microsoft, the Halo games, Logitech or any other company named here.
+> FlickRing is an independent project. It is not affiliated with Microsoft, the Halo games, Logitech or any other company named here.
 
 **Search terms** (up to seven): `action ring`, `radial menu`, `pie menu`, `launcher`, `mouse shortcuts`, `productivity`, `macros`
 
@@ -31,7 +31,7 @@ Replace **[Name]** with the name you reserved.
 
 **Additional licence terms:** GNU General Public License v3.0, https://github.com/srinidhibhat45/Halo/blob/main/LICENSE
 
-**Screenshots:** at least one PNG of 1366 × 768 or larger. CI's "halo-store-test" download has current ones.
+**Screenshots:** at least one PNG of 1366 × 768 or larger. CI's "halo-store-test" download has current ones in its `listing` folder.
 
 **Store logo:** `artifacts/store/StoreListingLogo-300.png`
 

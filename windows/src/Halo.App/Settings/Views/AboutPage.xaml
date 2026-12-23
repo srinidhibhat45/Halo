@@ -39,10 +39,10 @@
 
       <TextBlock Text="Your configuration" Style="{StaticResource SectionHeader}" />
       <Border Style="{StaticResource Card}">
-        <StackPanel Orientation="Horizontal">
-          <TextBlock Text="{Binding ConfigLocationText}" VerticalAlignment="Center" Margin="0,0,16,0" />
-          <Button Content="Open Folder" Command="{Binding OpenConfigFolderCommand}" />
-        </StackPanel>
+        <DockPanel HorizontalAlignment="Left">
+          <Button DockPanel.Dock="Right" Content="Open Folder" Command="{Binding OpenConfigFolderCommand}" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding ConfigLocationText}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,16,0" />
+        </DockPanel>
       </Border>
     </StackPanel>
   </ScrollViewer>

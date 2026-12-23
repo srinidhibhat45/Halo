@@ -18,7 +18,7 @@ This file is in a public repo: no personal data here.
 - Releases: the owner decides; `gh release create`, then workflows attach every platform's files.
 - Commits use the GitHub noreply address, never a personal email.
 - Store edition = same code with `-p:HaloStore=true` (`#if STORE`, `Platform/Store/`). The normal edition must not change because of it.
-- The Store edition has its own name, because Microsoft owns "Halo" for games. It is `displayName` in `windows/store/store.json`; user-visible text uses `Host.AppName`, never a literal "Halo".
+- The Store edition has its own name, because Microsoft owns "Halo" for games. It is FlickRing (owner, 2026-12-23; "Orbit Ring" clashes with a Mac app): `displayName` in `windows/store/store.json`; user-visible text uses `Host.AppName`, never a literal "Halo".
 - An app package's own registry and %APPDATA% writes are private to it: write shared settings through a program outside the package (see Dark Mode in `SystemActions.cs`).
 - Mac App Store: not planned (its rules forbid controlling other apps). Notarisation (99 USD a year) only if Mac demand justifies it. Snap Store is the next candidate.
 - `.ps1` files stay ASCII and must run in Windows PowerShell 5.1.

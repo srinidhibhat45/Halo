@@ -77,6 +77,7 @@ try {
     & $signtool sign /fd SHA256 /sha1 $certificate.Thumbprint $msix
     if ($LASTEXITCODE -ne 0) { throw 'Signing failed.' }
 
+    (New-Object -ComObject Shell.Application).MinimizeAll()
     Install-Test
     Invoke-SelfTest '1-first-start' 'CreatedDefault'
     Invoke-SelfTest '2-second-start' 'Loaded'
@@ -93,10 +94,26 @@ try {
     [IO.File]::WriteAllText($existing, $config)
     Install-Test
     Invoke-SelfTest '3-existing-settings' 'Loaded'
-    if (-not (Select-String (Join-Path $Results '3-existing-settings/report.txt') -SimpleMatch 'setting True, Windows True' -Quiet)) {
+    if (-not (Select-String -Path (Join-Path $Results '3-existing-settings/report.txt') -Pattern 'setting True, Windows True' -SimpleMatch -Quiet)) {
         throw 'Halo did not carry over "start with Windows".'
     }
-    Write-Host "The normal edition's settings file was left alone: $((Get-Content $existing -Raw) -eq $config)"
+    Remove-AppxPackage $package.PackageFullName
+    if (-not (Test-Path $existing)) { throw "Uninstalling removed the normal edition's settings." }
+
+    # Screenshots for the Store page: the settings window, without the test machine's desktop around it.
+    Add-Type -AssemblyName System.Drawing
+    $listing = Join-Path $Results 'listing'
+    New-Item -ItemType Directory -Force $listing | Out-Null
+    foreach ($shot in Get-ChildItem (Join-Path $Results '1-first-start') -Filter *.png) {
+        $image = [Drawing.Bitmap]::FromFile($shot.FullName)
+        try {
+            if ($image.Width -lt 1366 -or $image.Height -lt 768) { continue }
+            $area = New-Object Drawing.Rectangle ([int](($image.Width - 1366) / 2)), ([int](($image.Height - 56 - 768) / 2)), 1366, 768
+            $crop = $image.Clone($area, $image.PixelFormat)
+            $crop.Save((Join-Path $listing $shot.Name), [Drawing.Imaging.ImageFormat]::Png)
+            $crop.Dispose()
+        } finally { $image.Dispose() }
+    }
     Write-Host 'The Store package installed, ran and uninstalled cleanly.'
 } finally {
     Get-AppxPackage HaloStoreTest | Remove-AppxPackage -ErrorAction SilentlyContinue

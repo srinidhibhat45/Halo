@@ -381,7 +381,9 @@ internal sealed class AboutViewModel : SettingsPageViewModel
     public ICommand OpenConfigFolderCommand { get; }
 
 #if STORE
-    public string ConfigLocationText => $"Rings and settings are saved in {Host.AppName}'s own app folder. Windows removes it when you uninstall {Host.AppName}, so export your rings first to keep them.";
+    public string ConfigLocationText => StorePackage.HasPrivateFiles(ConfigFile.DefaultDirectory)
+        ? $"Rings and settings are saved in {Host.AppName}'s own app folder. Windows removes it when you uninstall {Host.AppName}, so export your rings first to keep them."
+        : @"Rings and settings are saved in %APPDATA%\Halo, shared with Halo from GitHub.";
 #else
     public string ConfigLocationText => @"Rings and settings are saved in %APPDATA%\Halo.";
 #endif
